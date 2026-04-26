@@ -3,60 +3,322 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Street Fighter - Game</title>
-    <link rel="stylesheet" href="style.css">
+    <title>Poppy Playtime: Chapter 0 - Before the Factory</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Courier New', monospace;
+            background: #0a0a0a;
+            color: #e0e0e0;
+            overflow: hidden;
+        }
+
+        #gameContainer {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+        }
+
+        #gameCanvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        .ui-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        .hud {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 15px;
+            border-radius: 5px;
+            border: 2px solid #333;
+        }
+
+        .objective {
+            position: absolute;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.8);
+            padding: 15px 30px;
+            border-radius: 5px;
+            border: 2px solid #ff6b6b;
+            text-align: center;
+        }
+
+        .objective h2 {
+            color: #ff6b6b;
+            font-size: 18px;
+            margin-bottom: 5px;
+        }
+
+        .inventory {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 15px;
+            border-radius: 5px;
+            border: 2px solid #333;
+        }
+
+        .inventory-item {
+            display: flex;
+            align-items: center;
+            margin: 5px 0;
+            gap: 10px;
+        }
+
+        .item-slot {
+            width: 40px;
+            height: 40px;
+            border: 2px solid #555;
+            border-radius: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+
+        .flashlight-indicator {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 10px 15px;
+            border-radius: 5px;
+            border: 2px solid #ffd700;
+        }
+
+        .sanity-meter {
+            position: absolute;
+            top: 80px;
+            right: 20px;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 10px 15px;
+            border-radius: 5px;
+            border: 2px solid #9b59b6;
+        }
+
+        .sanity-bar {
+            width: 150px;
+            height: 20px;
+            background: #333;
+            border-radius: 3px;
+            overflow: hidden;
+            margin-top: 5px;
+        }
+
+        .sanity-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #9b59b6, #8e44ad);
+            transition: width 0.3s;
+        }
+
+        .dialogue-box {
+            position: absolute;
+            bottom: 100px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80%;
+            max-width: 800px;
+            background: rgba(0, 0, 0, 0.9);
+            padding: 20px;
+            border-radius: 10px;
+            border: 3px solid #444;
+            display: none;
+        }
+
+        .dialogue-text {
+            font-size: 16px;
+            line-height: 1.6;
+        }
+
+        .speaker-name {
+            color: #ff6b6b;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .start-screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.95);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            pointer-events: all;
+        }
+
+        .game-title {
+            font-size: 48px;
+            color: #ff6b6b;
+            text-shadow: 0 0 20px rgba(255, 107, 107, 0.5);
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .subtitle {
+            font-size: 24px;
+            color: #888;
+            margin-bottom: 40px;
+        }
+
+        .start-btn {
+            background: #ff6b6b;
+            color: #000;
+            border: none;
+            padding: 15px 50px;
+            font-size: 20px;
+            font-family: 'Courier New', monospace;
+            font-weight: bold;
+            cursor: pointer;
+            border-radius: 5px;
+            transition: all 0.3s;
+        }
+
+        .start-btn:hover {
+            background: #ff5252;
+            transform: scale(1.05);
+            box-shadow: 0 0 30px rgba(255, 107, 107, 0.7);
+        }
+
+        .controls-info {
+            margin-top: 40px;
+            text-align: center;
+            color: #666;
+            line-height: 2;
+        }
+
+        .jump-scare {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 200;
+            pointer-events: all;
+        }
+
+        .jump-scare-image {
+            font-size: 200px;
+            color: #ff0000;
+            animation: shake 0.1s infinite;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translate(0, 0); }
+            25% { transform: translate(-10px, -10px); }
+            50% { transform: translate(10px, 10px); }
+            75% { transform: translate(-10px, 10px); }
+        }
+
+        .chapter-indicator {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 10px 15px;
+            border-radius: 5px;
+            border: 2px solid #ff6b6b;
+        }
+    </style>
 </head>
 <body>
-    <div class="game-container">
-        <h1 class="arcade-title">STREET FIGHTER</h1>
-        
-        <div class="scoreboard">
-            <div class="player-info">
-                <h2 class="player-name">PLAYER 1<br><span class="fighter-name">RYU</span></h2>
-                <div class="health-bar-container">
-                    <div class="health-bar" id="healthBar1"></div>
-                </div>
-                <p class="health-text" id="health1">100 / 100</p>
+    <div id="gameContainer">
+        <canvas id="gameCanvas"></canvas>
+
+        <div class="ui-overlay">
+            <div class="chapter-indicator">
+                <h3>CHAPTER 0</h3>
+                <p style="color: #888; font-size: 12px;">Before the Factory</p>
             </div>
-            
-            <div class="round-info">
-                <p class="round" id="round">ROUND 1</p>
-                <p class="status" id="status">FIGHT!</p>
+
+            <div class="objective">
+                <h2>CURRENT OBJECTIVE</h2>
+                <p id="objectiveText">Find the factory entrance</p>
             </div>
-            
-            <div class="player-info">
-                <h2 class="player-name">PLAYER 2<br><span class="fighter-name">KEN</span></h2>
-                <div class="health-bar-container">
-                    <div class="health-bar" id="healthBar2"></div>
+
+            <div class="flashlight-indicator">
+                <p>🔦 Flashlight: <span id="flashlightStatus">ON</span></p>
+                <p style="font-size: 12px; color: #888;">Press F to toggle</p>
+            </div>
+
+            <div class="sanity-meter">
+                <p>SANITY</p>
+                <div class="sanity-bar">
+                    <div class="sanity-fill" id="sanityFill" style="width: 100%;"></div>
                 </div>
-                <p class="health-text" id="health2">100 / 100</p>
+                <p id="sanityText" style="font-size: 12px; margin-top: 5px;">100%</p>
+            </div>
+
+            <div class="hud">
+                <p><strong>Location:</strong> <span id="locationText">Abandoned Parking Lot</span></p>
+                <p><strong>Time:</strong> <span id="timeText">11:47 PM</span></p>
+            </div>
+
+            <div class="inventory">
+                <h3 style="margin-bottom: 10px;">INVENTORY</h3>
+                <div class="inventory-item">
+                    <div class="item-slot">🔦</div>
+                    <span>Flashlight</span>
+                </div>
+                <div class="inventory-item">
+                    <div class="item-slot" id="keySlot">❓</div>
+                    <span id="keyText">Unknown Item</span>
+                </div>
+            </div>
+
+            <div class="dialogue-box" id="dialogueBox">
+                <div class="speaker-name" id="speakerName">???</div>
+                <div class="dialogue-text" id="dialogueText"></div>
             </div>
         </div>
 
-        <canvas id="gameCanvas" width="800" height="400"></canvas>
+        <div class="start-screen" id="startScreen">
+            <h1 class="game-title">POPPY PLAYTIME</h1>
+            <p class="subtitle">Chapter 0: Before the Factory</p>
+            <button class="start-btn" id="startBtn">ENTER THE NIGHTMARE</button>
+            <div class="controls-info">
+                <p><strong>WASD / Arrow Keys</strong> - Move</p>
+                <p><strong>Mouse</strong> - Look Around</p>
+                <p><strong>F</strong> - Toggle Flashlight</p>
+                <p><strong>E</strong> - Interact</p>
+                <p><strong>Shift</strong> - Sprint</p>
+            </div>
+        </div>
 
-        <div class="controls-panel">
-            <div class="player-controls">
-                <h3>PLAYER 1 CONTROLS</h3>
-                <p><strong>W/A/S/D</strong> - Move</p>
-                <p><strong>SPACE</strong> - Attack</p>
-                <p><strong>Q</strong> - Special Move</p>
-            </div>
-            
-            <div class="game-buttons">
-                <button id="startBtn" class="arcade-btn">START GAME</button>
-                <button id="resetBtn" class="arcade-btn">RESET</button>
-            </div>
-            
-            <div class="player-controls">
-                <h3>PLAYER 2 CONTROLS</h3>
-                <p><strong>↑↓←→</strong> - Move</p>
-                <p><strong>ENTER</strong> - Attack</p>
-                <p><strong>P</strong> - Special Move</p>
-            </div>
+        <div class="jump-scare" id="jumpScare">
+            <div class="jump-scare-image">😱</div>
         </div>
     </div>
 
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
     <script src="script.js"></script>
 </body>
 </html>
